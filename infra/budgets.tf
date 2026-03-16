@@ -2,6 +2,20 @@ resource "aws_sns_topic" "budget_alert" {
   name = "${var.bucket_name}-budget-alert"
 }
 
+resource "aws_sns_topic_policy" "budget_alert" {
+  arn = aws_sns_topic.budget_alert.arn
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "budgets.amazonaws.com" }
+      Action    = "SNS:Publish"
+      Resource  = aws_sns_topic.budget_alert.arn
+    }]
+  })
+}
+
 resource "aws_sns_topic_subscription" "budget_alert_email" {
   topic_arn = aws_sns_topic.budget_alert.arn
   protocol  = "email"
